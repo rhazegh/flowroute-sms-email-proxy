@@ -6,7 +6,7 @@ Receives Flowroute SMS/MMS webhooks (API v2, JSON:API format) and forwards each 
 
 - Based on Fred Lackey's version 1.0.4, which was published only as the Docker Hub image `fredlackey/flowroute-proxy:1.0.4` (its source was never committed and the original GitHub repository is gone). It was recovered from that image unchanged in commit "Import flowroute-proxy 1.0.4 as published on Docker Hub".
 - **Changes in this fork** (Apache-2.0 §4(b)), see the commits on this branch:
-  - parse `application/vnd.api+json`, the content type of Flowroute v2 webhooks (before: every SMS crashed the request);
+  - accept **both** Flowroute webhook formats (`normalize.js`, tests in `test/`, run with `npm test`): the v2 JSON:API body (`data.attributes`, `application/vnd.api+json`, now parsed) and the **legacy flat body** (`{"to","from","body","id"}`, `application/json`), which is what Flowroute actually sends to this account (seen on 2026-11-29). Before, every inbound SMS crashed the request;
   - an unset `FROM_EMAIL` no longer becomes the sender address `undefined` (rejected by SES);
   - SMTP credentials are no longer printed to the log at startup;
   - SMS text and attachment names are HTML-escaped in the email;

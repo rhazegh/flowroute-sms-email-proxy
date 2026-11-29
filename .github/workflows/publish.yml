@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
+      - name: Unit tests (node --test, no dependencies needed)
+        run: node --test
       - name: Build and push to ghcr.io
         env:
           TAG: ${{ github.ref_name }}
