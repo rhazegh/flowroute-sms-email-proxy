@@ -34,13 +34,25 @@ module.exports = {
   sendMessage: sendMessage,
 };
 
+// homelab fix 4: SMS text and attachment names go into the HTML email; escape them.
+function esc(text) {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 function sendMessage({data, attachments}, next) {
 
+  // homelab: ignore requests that don't look like a Flowroute message instead of crashing.
+  if (!data || !data.attributes) {
+    console.log("Ignoring request without data.attributes");
+    return next();
+  }
   const { attributes: attr, body } = data;
   attachments = [].concat(attachments || []).filter(x => x && x.id);
 
   const from        = FROM_NAME || [attr.from, attr.to].join("-").split('+').join('');
-  const fromAddress = `${FROM_EMAIL}`.trim() || from + " <" + from + "@" + MOCK_DOMAIN + ">";
+  // homelab fix 2: `${FROM_EMAIL}` turned an unset FROM_EMAIL into the string "undefined",
+  // which SES rejected ("501 Invalid MAIL FROM address").
+  const fromAddress = (FROM_EMAIL || "").trim() || from + " <" + from + "@" + MOCK_DOMAIN + ">";
 
   const date    = moment().format("YYYY-MM-DD HH:mm:ss [GMT]ZZ");
   const subject = [attr.from, attr.to].join("-").split('+').join('') + " @ " + date;
@@ -88,7 +100,7 @@ function getMessage(data, attachments, htmlFormat) {
     let lines = [];
 
     body.split("\n").filter(x => x && x.trim().length > 0).forEach(line => {
-      lines.push(`<p>${line}</p>`);
+      lines.push(`<p>${esc(line)}</p>`);
     })
 
     if (result.length === 0) {
@@ -100,9 +112,9 @@ function getMessage(data, attachments, htmlFormat) {
       const name = attachment.attributes.file_name;
       const isImage = attachment.attributes.mime_type.startsWith("image/");
       if (isImage) {
-        lines.push(`<img src="${url}" alt="${name}" style="max-width: 100%;"><br>`);
+        lines.push(`<img src="${esc(url)}" alt="${esc(name)}" style="max-width: 100%;"><br>`);
       } else {
-        lines.push(`<a href="${url}">${name}</a><br>`);
+        lines.push(`<a href="${esc(url)}">${esc(name)}</a><br>`);
       }
     })
 

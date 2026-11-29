@@ -15,7 +15,9 @@ app.use(
     extended: true,
   })
 );
-app.use(bodyParser.json());
+// homelab fix 1: Flowroute v2 webhooks use Content-Type application/vnd.api+json, which
+// bodyParser.json() ignores by default (req.body stayed empty and the app crashed).
+app.use(bodyParser.json({ type: ["application/json", "application/*+json"] }));
 
 app.use(routes);
 
@@ -37,8 +39,9 @@ function listen() {
     console.log("FROM NAME  : %s", process.env.FROM_NAME);
 
     console.log("SMTP HOST: %s", process.env.SMTP_HOST);
-    console.log("SMTP USER: %s", process.env.SMTP_USER);
-    console.log("SMTP PASS: %s", process.env.SMTP_PASS);
+    // homelab fix 3: never print SMTP credentials to the log.
+    console.log("SMTP USER: %s", process.env.SMTP_USER ? "(set)" : "(not set)");
+    console.log("SMTP PASS: %s", (process.env.SMTP_PASS || process.env.SMTP_PASSWORD) ? "(set)" : "(not set)");
     console.log("SMTP PORT: %s", process.env.SMTP_PORT);
 
     console.log("MOCK DOM : %s", process.env.MOCK_DOMAIN);
