@@ -1,4 +1,22 @@
-# flowroute-sms-email-proxy  
+# flowroute-sms-email-proxy
+
+Receives Flowroute SMS/MMS webhooks (API v2, JSON:API format) and forwards each message by email via SMTP.
+
+## About this fork (branch `homelab-1.0.4`)
+
+- Based on Fred Lackey's version 1.0.4, which was published only as the Docker Hub image `fredlackey/flowroute-proxy:1.0.4` (its source was never committed and the original GitHub repository is gone). It was recovered from that image unchanged in commit "Import flowroute-proxy 1.0.4 as published on Docker Hub".
+- **Changes in this fork** (Apache-2.0 §4(b)), see the commits on this branch:
+  - parse `application/vnd.api+json`, the content type of Flowroute v2 webhooks (before: every SMS crashed the request);
+  - an unset `FROM_EMAIL` no longer becomes the sender address `undefined` (rejected by SES);
+  - SMTP credentials are no longer printed to the log at startup;
+  - SMS text and attachment names are HTML-escaped in the email;
+  - Node 22 LTS instead of 18, `npm ci`, runs as the non-root `node` user.
+- Image: `ghcr.io/rhazegh/flowroute-sms-email-proxy`, built by `.github/workflows/publish.yml` when a `v*` tag is pushed (tag `v1.0.4-homelab.1` → image `1.0.4-homelab.1`).
+- Note: the variable is spelled **`MOCK_DOMMAIN`** in the code (the settings below say `MOCK_DOMAIN`). `FROM_EMAIL`, `FROM_NAME`, `TO_NAME` and `SEND_ID` are also supported.
+
+The original documentation follows.
+
+## Original README
 
 ## Local Usage  
 
