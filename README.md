@@ -11,7 +11,8 @@ Receives Flowroute SMS/MMS webhooks (API v2, JSON:API format) and forwards each 
   - SMTP credentials are no longer printed to the log at startup;
   - SMS text and attachment names are HTML-escaped in the email;
   - Node 22 LTS instead of 18, `npm ci`, runs as the non-root `node` user.
-- Image: `ghcr.io/rhazegh/flowroute-sms-email-proxy`, built by `.github/workflows/publish.yml` when a `v*` tag is pushed (tag `v1.0.4-homelab.1` → image `1.0.4-homelab.1`).
+  - **1.0.5** (2026-12-06), security updates: Express 4.22.3, body-parser 1.20.9, nodemailer 10.6.3 (from 6.9.14), Alpine 3.25 base; npm, corepack and yarn are removed from the image (the app runs with plain `node`). Trivy: 0 HIGH/CRITICAL with a fix, down from 51 (2 CRITICAL).
+- Image: `ghcr.io/rhazegh/flowroute-sms-email-proxy`, built by `.github/workflows/publish.yml` when a `v*` tag is pushed (tag `v1.0.5` → image `1.0.5`). Versions continue from 1.0.4 (2026-12-06, owner); the first two releases of this fork were tagged `v1.0.4-homelab.1` and `v1.0.4-homelab.2`.
 - Note: the variable is spelled **`MOCK_DOMMAIN`** in the code (the settings below say `MOCK_DOMAIN`). `FROM_EMAIL`, `FROM_NAME`, `TO_NAME` and `SEND_ID` are also supported.
 
 The original documentation follows.
